@@ -1,0 +1,87 @@
+.prank-panel{
+  position:absolute;bottom:1.7%;left:50%;transform:translateX(-50%);width:min(93%,860px);height:49.3%;max-height:560px;
+  color:#ffefe4;box-sizing:border-box;pointer-events:auto;isolation:isolate;
+  display:grid;grid-template-rows:16% 15% 48% 21%;place-items:center;
+  padding:clamp(6px,1.3vh,14px) clamp(12px,2vw,25px);
+  background:radial-gradient(ellipse at 48% 34%,#672e50b0,transparent 72%),linear-gradient(120deg,#281322f5,#391c34fc 46%,#251225f7);
+  box-shadow:inset 0 1px 0 #ffe1c655,inset 0 0 0 3px #35152b,0 12px 42px #17072177;
+  border:1px solid #deb096;border-radius:clamp(15px,2.65vh,32px);
+  container-type:size;
+}
+.prank-panel::before,.prank-panel::after{content:"";pointer-events:none;position:absolute;inset:5px;border-radius:inherit;border:1px solid #edba944b;z-index:-1}
+.prank-panel::after{inset:7px;border:none;opacity:.11;background:repeating-linear-gradient(55deg,transparent 0 28px,#d0839533 28px 30px),repeating-linear-gradient(-55deg,transparent 0 28px,#d0839533 28px 30px)}
+.prank-defs{position:absolute;pointer-events:none;width:0;height:0}
+.prank-fleur{position:absolute;left:7px;top:7px;color:#ffcc9e;width:min(13%,24cqh);opacity:.65;pointer-events:none}
+.prank-fleur+.prank-fleur{left:auto;right:7px;transform:scaleX(-1)}
+.prank-head{display:grid;grid-template-columns:1fr auto 1fr;position:relative;align-items:center;width:88%;gap:2cqw;font:600 clamp(12px,4.1cqh,19px)/1.2 var(--serif,serif);color:#f7cdaf}
+.prank-count{letter-spacing:.04em;white-space:nowrap}
+.prank-title{font-size:clamp(17px,6.4cqh,32px);letter-spacing:.15em;color:#ffe5c3;text-shadow:0 2px 4px #2e0d20;white-space:nowrap}
+.prank-title::before,.prank-title::after{content:"";display:inline-block;margin:0 .7em;vertical-align:.24em;width:.24em;height:.24em;transform:rotate(45deg);background:#ecab91}
+.prank-track{display:flex;justify-content:flex-end;align-items:center;gap:clamp(5px,1.3cqw,12px)}
+.prank-track b{box-sizing:border-box;width:clamp(6px,1.4cqw,11px);aspect-ratio:1;transform:rotate(45deg);border:1px solid #a7707b;background:#271024}
+.prank-track .prank-hit{background:#ffbd75;box-shadow:0 0 8px #ffc88777;border-color:#ffecac}
+.prank-track .prank-lost{background:linear-gradient(135deg,#743650 38%,#ff97af 40% 59%,#743650 61%);border-color:#ec8b9e}
+.prank-track .prank-now{background:#fb91aa;border-color:#ffe8d7;box-shadow:0 0 8px #fd8caaac}
+.prank-rule{font:500 clamp(14px,4.55cqh,21px)/1.42 "Microsoft YaHei",sans-serif;text-align:center;letter-spacing:.04em;text-wrap:balance;max-width:95%;text-shadow:0 2px 4px #370b21}
+.prank-icon{height:100%;width:auto;aspect-ratio:1;display:block;pointer-events:none;filter:drop-shadow(0 3px 2px #1a031c55)}
+.prank-rule .prank-icon,.prank-action .prank-icon{height:1.55em;display:inline-block;vertical-align:middle;margin-right:.3em}
+.prank-board,.prank-foot{width:100%;height:100%;display:flex;position:relative;justify-content:center;align-items:center}
+.prank-emblem{display:grid;place-items:center;height:86%;aspect-ratio:1;position:relative;border-radius:50%;background:radial-gradient(circle,#9e3c5d60,#341529 64%,#7c3a50);border:1px solid #e7b284;outline:1px dashed #d39b7b88;outline-offset:4px;box-shadow:inset 0 0 0 4px #482037,inset 0 0 0 5px #edb18979,0 0 44px #ff6da023}
+.prank-emblem .prank-icon{height:78%;position:absolute;filter:drop-shadow(0 5px 1px #361129) drop-shadow(0 0 10px #ff9f8870)}
+.prank-emblem::before,.prank-emblem::after{content:"";position:absolute;top:50%;width:clamp(34px,17cqw,152px);height:1px;background:linear-gradient(90deg,#fac797,transparent);left:114%;pointer-events:none}
+.prank-emblem::after{left:auto;right:114%;transform:scaleX(-1)}
+.prank-panel button{touch-action:manipulation;box-sizing:border-box;transition:filter .16s,box-shadow .16s;pointer-events:auto}
+.prank-panel button:focus-visible{outline:3px solid #fff1c2;outline-offset:4px}
+.prank-action{display:inline-flex;justify-content:center;align-items:center;position:relative;width:clamp(155px,33cqw,271px);height:clamp(36px,13cqh,58px);max-height:97%;background:linear-gradient(#bd5577,#882e56);border-radius:12px;border:1px solid #f1c59f;color:#fff4da;box-shadow:inset 0 0 0 3px #922d5277,inset 0 0 0 4px #ffc3b951,0 5px 11px #230d1b77;font:700 clamp(14px,4.6cqh,21px)/1 var(--serif,serif);letter-spacing:.15em;text-shadow:0 1px 3px #63143e}
+.prank-action::before,.prank-action::after{position:absolute;content:"";width:6px;height:6px;transform:rotate(45deg);background:#ffe1b5;left:11%}
+.prank-action::after{left:auto;right:11%}
+.prank-note,.prank-goal{font-size:clamp(13px,4.2cqh,19px);letter-spacing:.07em;color:#ffd1d9;text-align:center}
+.prank-goal{position:absolute;left:69%;font-size:clamp(11px,3.6cqh,16px);max-width:30%;text-wrap:balance;line-height:1.35}
+.prank-row{height:93%;width:min(96%,165cqh);display:flex;justify-content:center;align-items:center;gap:clamp(6px,1.65cqw,18px)}
+.prank-card{position:relative;border-radius:clamp(9px,3.5cqh,19px);height:96%;width:22%;max-width:36cqh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.2cqh;padding:0;background:linear-gradient(145deg,#743454,#401c3e 64%,#62294e);color:#ffe6c6;border:1px solid #e3b08d;box-shadow:inset 0 0 0 3px #42172d,inset 0 0 0 4px #d9a88c86,0 5px 10px #15031442;font:600 clamp(13px,4.45cqh,19px)/1.1 var(--serif,serif);letter-spacing:.12em}
+.prank-card .prank-icon{height:auto;width:min(77%,25cqh);max-height:66%;flex-shrink:0}
+.prank-card:disabled{cursor:default;opacity:1}
+.prank-card::after,.prank-card::before{content:"";position:absolute;left:10%;top:8%;width:5px;height:5px;background:#f3c897;transform:rotate(45deg)}
+.prank-card::after{top:auto;left:auto;right:10%;bottom:8%}
+.prank-shuffle{position:relative;width:min(94%,141cqh)}
+.prank-shuffle .prank-card{position:absolute;height:77%;max-width:28cqh;width:25%}
+.prank-shuffle .prank-card .prank-icon{max-height:60%;height:auto}
+.prank-card.prank-lit{background:linear-gradient(155deg,#fff5bc,#fd9b84 65%,#ef677e);border-color:#fff1cb;color:#65203c;box-shadow:inset 0 0 0 3px #fff3bb98,0 0 27px #ffd2a480,0 0 10px #ff977e}
+.prank-card.prank-marked{background:#ae4067;box-shadow:inset 0 0 0 3px #ec998f,0 0 15px #fc889f50}
+.prank-clock{height:clamp(3px,1cqh,5px);position:absolute;bottom:calc(21% + 2px);border-radius:7px;left:12%;width:76%;overflow:hidden;background:#b478873d;pointer-events:none}
+.prank-clock i{display:block;width:100%;height:100%;background:linear-gradient(to right,#ffe4a2,#f388aa);transform-origin:left}
+.prank-clock.prank-low i{background:#ff6389}
+.prank-outcome,.prank-fake{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqh;height:100%;font:600 clamp(20px,6cqh,28px)/1.1 var(--serif,serif);letter-spacing:.15em;color:#f7d7ac;text-shadow:0 2px 11px #edc99956}
+.prank-outcome .prank-icon,.prank-fake .prank-icon{height:63%}
+.prank-panel[data-step="loss"] .prank-outcome{color:#e9bee1}
+@media(hover:hover){.prank-panel button:not(:disabled):hover{filter:brightness(1.17) saturate(1.12)}}
+.prank-panel button:not(:disabled):active{filter:brightness(1.32)}
+@container(max-width:510px){
+  .prank-title::before,.prank-title::after{display:none}
+  .prank-head{width:94%;font-size:11px;gap:1cqw}
+  .prank-title{font-size:clamp(16px,5cqw,21px)}
+  .prank-track{gap:1.75cqw}
+  .prank-count{letter-spacing:0}
+  .prank-rule{font-size:clamp(13px,4.25cqw,16px);max-width:99%}
+  .prank-card{height:min(87%,36cqw);font-size:clamp(12px,4.2cqw,17px)}
+  .prank-row{width:100%;gap:2cqw}
+  .prank-row .prank-card{width:23%}
+  .prank-shuffle .prank-card{height:min(78%,34cqw);width:25%}
+  .prank-emblem{height:min(76%,40cqw)}
+  .prank-foot{flex-direction:column;gap:1cqh}
+  .prank-note{font-size:clamp(12px,4cqw,16px);letter-spacing:.025em}
+  .prank-goal{position:static;max-width:100%;font-size:12px}
+  .prank-action{width:60%;font-size:16px}
+  .prank-fleur{opacity:.35;top:4px;left:4px}
+  .prank-fleur+.prank-fleur{left:auto;right:4px}
+}
+@container(max-height:265px){
+  .prank-panel .prank-action{max-height:95%;font-size:13px}
+  .prank-title{font-size:16px}
+  .prank-goal{font-size:11px}
+  .prank-rule{font-size:13px;line-height:1.1}
+  .prank-card{gap:0;font-size:11px;height:90%}
+  .prank-card .prank-icon{max-height:59%}
+  .prank-note{font-size:12px}
+  .prank-outcome,.prank-fake{font-size:15px}
+}

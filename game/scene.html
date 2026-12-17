@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>莉莉丝的恶作剧日记</title>
+<style>/*STYLES*/</style>
+</head>
+<body data-mode="home">
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 0 6 6m0-6-6 6"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><path d="M7.5 7.6C7.5 1.4 17 2 17 7.3c0 4.6-5 3.7-5 8"/><circle cx="12" cy="20" r=".65" fill="currentColor"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m10 4-8 8 8 8M2 12h18"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></symbol>
+<symbol id="i-wing" viewBox="0 0 80 40"><path fill="currentColor" d="M1 5Q22 22 47 6Q64-3 79 7Q70 12 74 20Q59 14 57 29Q45 21 37 33Q12 30 1 5Z"/><path fill="none" stroke="#fbc69f" d="M8 11Q22 27 38 30M14 13Q42 16 57 26M7 9Q30 19 49 8Q65 0 76 7M36 14Q64 3 71 17"/></symbol>
+<symbol id="i-vine" viewBox="0 0 76 60"><g stroke="currentColor" fill="none" stroke-width="1.4"><path d="M5 57V22Q20 22 20 5H75M5 5h7q0 7-7 7Z"/><path d="M11 42q-1-27 31-27c14 0 10 12 3 9-7-4 5-16 21-14M24 31Q43 27 33 19Q25 17 24 31Q11 35 14 44"/></g><path d="m11 11 2 5 5 2-5 2-2 6-2-6-6-2 6-2ZM23 33l6 3-3 4z" fill="currentColor"/></symbol>
+</defs></svg>
+<div id="stage">
+ <div id="room"></div><div id="atmos"></div><div id="dust"></div>
+ <div id="actor"><div class="ground"></div><canvas id="doll" tabindex="0" aria-label="莉莉丝。点击头发、脸颊或蝴蝶结互动，拖动旋转，按回车摸头"></canvas></div>
+ <div id="activity"></div>
+ <div class="topbar">
+  <div id="logo"><span>莉莉丝的恶作剧日记</span><small>LILITH’S MISCHIEF DIARY</small></div>
+  <button class="exit" data-do="exit" aria-label="退出游戏，回到房间"><svg class="line"><use href="#i-back"/></svg><span id="heading"></span></button>
+  <div class="meter">
+   <button class="stat" data-do="bond" aria-label="查看好感度和成长"><img data-img="heart" alt=""><span id="hearts"></span></button>
+   <button class="stat" data-do="income" aria-label="查看金币和每日奖励"><img data-img="coin" alt=""><span id="gold"></span></button>
+   <button id="audio" class="circle" data-do="audio" aria-label="开启声音"><svg class="line"><use href="#i-mute"/></svg></button>
+   <button class="circle" id="help" data-do="help" aria-label="玩法和存档"><svg class="line"><use href="#i-help"/></svg></button>
+  </div>
+ </div>
+ <nav id="tools" class="homeOnly" aria-label="房间">
+  <button data-do="wardrobe"><i><img data-img="dress" alt=""></i><b>衣橱</b></button>
+  <button data-do="gift"><i><img data-img="gift" alt=""></i><b>送礼</b></button>
+  <button data-do="diary"><i><img data-img="book" alt=""></i><b>日记</b><em id="unread" hidden></em></button>
+ </nav>
+ <nav id="games" class="homeOnly" aria-label="小游戏">
+  <button data-do="tea" class="invite rose"><img data-img="cup" alt=""><strong>午夜茶会</strong><small>MIDNIGHT TEA</small><i>›</i></button>
+  <button data-do="prank" class="invite violet"><img data-img="bat" alt=""><strong>恶作剧挑战</strong><small>TRICK TRIALS</small><i>›</i></button>
+ </nav>
+ <button type="button" id="dialogue" data-do="chat" aria-label="和莉莉丝聊天">
+   <svg class="vine"><use href="#i-vine"/></svg><svg class="vine flip"><use href="#i-vine"/></svg>
+   <span class="nameplate"><svg><use href="#i-wing"/></svg><b>莉莉丝</b><svg><use href="#i-wing"/></svg></span>
+   <span id="words" aria-live="polite"></span><span class="more">◆</span>
+ </button>
+ <div id="speech" role="status"></div>
+ <div id="float" aria-live="polite"></div>
+ <div id="veil" hidden>
+   <section role="dialog" aria-labelledby="panelTitle" aria-modal="true" id="panel">
+   <button class="circle close" data-do="close" aria-label="关闭"><svg class="line"><use href="#i-x"/></svg></button>
+   <div class="panelTitle"><b id="panelTitle"></b></div><div id="inside"></div>
+   </section>
+ </div>
+ <div id="toast" role="status" hidden></div>
+ <div id="boot"><div>✦</div><strong>莉莉丝的恶作剧日记</strong><small>正在点亮房间的烛火…</small></div>
+</div>
+<input type="file" id="readSave" accept=".json,application/json" hidden>
+<!--LICENSE-->
+<!--CODE-->
+</body></html>

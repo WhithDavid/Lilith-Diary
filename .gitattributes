@@ -1,0 +1,7 @@
+# The offline build embeds source bytes verbatim. Preserve line endings on checkout.
+* -text
+*.png binary
+*.wav binary
+*.glb binary
+*.rgb binary
+*.webp binary

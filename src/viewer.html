@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>莉莉丝 A · 黏土人</title>
+<style>
+*{box-sizing:border-box}body{height:100vh;margin:0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#ffedf2,#f9d8e2 53%,#efbfce);color:#381e32;font:14px 'Microsoft YaHei',sans-serif;user-select:none}canvas{position:absolute;inset:0;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#halo{display:none;position:absolute;width:74vh;height:74vh;left:50%;top:47%;transform:translate(-50%,-50%);border:1px solid #a3638650;border-radius:100%;box-shadow:0 0 0 8px #fff3,0 0 0 9px #a3638635}
+#halo i{position:absolute;left:50%;top:50%;transform:rotate(var(--a)) translateY(-37vh);width:6px;height:6px;margin:-3px;background:#b7836d;rotate:0deg;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#shade{position:absolute;top:83%;left:50%;transform:translateX(-50%);height:9vh;width:50vh;background:radial-gradient(ellipse,#34173360,transparent 70%)}
+header{position:absolute;left:5vw;top:8%;text-shadow:0 0 15px #fff9e9;pointer-events:none}small{font:bold 11px Georgia;letter-spacing:.28em;color:#893366}h1{font:normal clamp(44px,5.6vw,98px)/1 Georgia;margin:14px 0 10px;letter-spacing:-.06em}h2{font:normal 18px SimSun,serif;letter-spacing:.46em;margin:0}h2 b{font:italic 15px Georgia;letter-spacing:.08em;color:#965262}
+aside{position:absolute;right:4.8vw;top:48%;transform:translateY(-50%);display:grid;gap:5px}aside{background:#fff9f6ad;padding:16px 10px;border-radius:26px;backdrop-filter:blur(15px)}aside small{margin:0 0 13px 16px}button{border:0;cursor:pointer;color:inherit;background:none;transition:background .25s,color .25s;white-space:nowrap;font:inherit}aside button{height:clamp(32px,5.8vh,56px);text-align:left;padding:0 21px;letter-spacing:.16em;border-radius:40px}aside em{font:italic 13px Georgia;margin-right:14px;opacity:.65}button:hover{background:#fff8}button.on{background:#55203f;color:#fff9e7;box-shadow:0 6px 14px #681a3929}footer{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);display:flex;background:#fff9f5bd;border:1px solid white;border-radius:40px;padding:4px;white-space:nowrap;box-shadow:0 4px 20px #3216290d}footer button{border-radius:24px;padding:10px 21px;font-size:13px}p{position:absolute;bottom:3%;left:5%;text-shadow:0 1px 3px white;font-size:12px;letter-spacing:.08em;opacity:.7}
+@media(max-aspect-ratio:11/10){aside{top:auto;bottom:max(10%,70px);left:0;right:0;display:flex;justify-content:center;transform:none;gap:1px;background:#fff9f6e0;padding:3px 0}aside em,aside small,p{display:none}aside button{padding:0 1.65vw;font-size:min(3.2vw,14px);height:38px;letter-spacing:0}header{top:3%}header small{display:none}h1{font-size:36px;margin:0 0 5px}h2{font-size:12px}h2 b{font-size:10px}footer button{padding:9px 15px}#shade{top:70%}}
+</style>
+<div id="halo"></div><div id="shade"></div><canvas></canvas>
+<header><small>✦　A　/　CAMELLIA · II</small><h1>Lilith</h1><h2>莉莉丝 <b>✧</b></h2></header>
+<aside><small>EXPRESSION</small></aside>
+<p>拖动旋转　·　滚轮缩放</p>
+<footer><button id="closeup">特写</button><button id="spin">环绕</button><button id="motion" class="on">灵动</button><button id="reset">复位</button></footer>
+<!-- /*COPY*/ -->
+<script>/*THREE*/</script>
+<script>
+const T=THREE,$=s=>document.querySelector(s),canvas=$('canvas'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true}),scene=new T.Scene(),camera=new T.OrthographicCamera()
+const data=Uint8Array.from(atob('/*ASSET*/'),c=>c.charCodeAt(0)),len=new DataView(data.buffer).getUint32(12,true),doc=JSON.parse(new TextDecoder().decode(data.subarray(20,20+len))),mats=doc.materials.map((m,i)=>i>=4?new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:i===5,depthWrite:i!==5,forceSinglePass:true}):new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,metalness:m.pbrMetallicRoughness.metallicFactor,roughness:m.pbrMetallicRoughness.roughnessFactor}))
+function attr(id){let a=doc.accessors[id],b=doc.bufferViews[a.bufferView],ind=a.type==='SCALAR',ArrayType=ind?Uint32Array:Float32Array;return new T.BufferAttribute(new ArrayType(data.buffer,28+len+b.byteOffset,b.byteLength/4),ind?1:a.type==='VEC4'?4:3)}
+let masks=[],nodes=doc.nodes.map(n=>{let g=new T.Group()
+ if(n.translation)g.position.fromArray(n.translation)
+ if(n.rotation)g.quaternion.fromArray(n.rotation)
+ if(n.mesh!=null)for(let p of doc.meshes[n.mesh].primitives){
+ let geo=new T.BufferGeometry()
+ geo.setIndex(attr(p.indices))
+ for(let [a,k] of Object.entries({position:'POSITION',normal:'NORMAL',color:'COLOR_0'})){
+ geo.setAttribute(a,attr(p.attributes[k]))
+ if(p.targets&&a!=='color')geo.morphAttributes[a]=p.targets.map(t=>attr(t[k]))}
+ geo.morphTargetsRelative=true
+ let m=new T.Mesh(geo,mats[p.material]);g.add(m);if(p.targets)masks.push(m)
+ }
+ return g})
+doc.nodes.forEach((n,i)=>n.children?.forEach(j=>nodes[i].add(nodes[j])))
+scene.add(nodes[0],new T.HemisphereLight(0xfff5ff,0xffddec,1.37))
+function sun(c,p,x,y,z){let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);scene.add(l)}
+sun(0xfff3ff,1.54,-3.5,6,5);sun(0xffd2e2,2.45,4,3,-4);sun(0xefe5ff,2.05,-4,1,-3);sun(0xfff1ed,1.02,3,1,5);sun(0xfff5ff,1.32,1,6,-1);sun(0xffc6c4,.62,-.9,-3,3)
+for(let i=0;i<48;i++)$('#halo').innerHTML+='<i style="--a:'+i*7.5+'deg"></i>'
+let roll=.101,id=0,az=0,el=.05,dist=6.46,focus=2.457,zoom=1,close=false,spin=false,live=true,blinkTime=3,dirty=true,last=0,w=innerWidth,h=innerHeight
+function resize(){w=innerWidth;h=innerHeight;renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(w,h);dirty=true}resize();onresize=resize
+let buttons=['坏笑','得意','眨眼','侧目','惊讶','气鼓鼓','大笑'].map((name,i)=>{
+ let el=document.createElement('button');el.innerHTML='<em>0'+(i+1)+'</em>'+name;el.onclick=()=>choose(i);$('aside').append(el);return el})
+function choose(i){id=i;buttons.forEach((b,j)=>b.classList.toggle('on',i===j));dirty=true}
+choose(0)
+function toggle(name,value){$('#'+name).classList.toggle('on',value);dirty=true;return value}
+$('#spin').onclick=()=>spin=toggle('spin',!spin)
+$('#motion').onclick=()=>live=toggle('motion',!live)
+$('#closeup').onclick=()=>{close=toggle('closeup',!close);zoom=1;el=close?.015:.05}
+$('#reset').onclick=()=>{spin=toggle('spin',false);close=toggle('closeup',false);az=0;el=.05;zoom=1;choose(0)}
+let pointers=new Map(),pinch=()=>Math.hypot(...['clientX','clientY'].map(k=>{let [a,b]=[...pointers.values()];return a[k]-b[k]}))
+function magnify(r){zoom=Math.min(3,Math.max(.65,zoom*r));dirty=true}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);spin=toggle('spin',false)}
+canvas.onpointermove=e=>{let o=pointers.get(e.pointerId);if(!o)return
+ if(pointers.size===2){let d=pinch();pointers.set(e.pointerId,e);if(d)magnify(pinch()/d)}
+ else{az-=(e.clientX-o.clientX)*.009;el=Math.max(-.69,Math.min(.96,el+(e.clientY-o.clientY)*.007));pointers.set(e.pointerId,e)}dirty=true}
+canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId)
+canvas.onwheel=e=>magnify(Math.exp(-e.deltaY*.001))
+onkeydown=e=>{if(e.key>='1'&&e.key<='7')choose(+e.key-1)}
+function draw(ms){
+ let t=ms*.001,dt=Math.min(.08,t-last),k=1-Math.exp(-dt*15);last=t
+ requestAnimationFrame(draw)
+ if(!live&&!dirty&&!spin)return
+ dirty=false
+ let mobile=w/h<=1.1,goal=Math.max(close?3.36:6.46,(close?3.69:4.32)*h/w,mobile?(close?4.68:8.24):0)/zoom
+ dist+=(goal-dist)*k;let dest=(close?3.865:2.457+Math.min(1,zoom-1)*.88);focus+=(dest-focus)*k
+ if(Math.abs(dist-goal)+Math.abs(dest-focus)>.0002)dirty=true
+ if(spin)az+=dt*.53
+ if(t>blinkTime+.27)blinkTime=t+3+Math.random()*3
+ let blink=live&&id!==2&&id!==6?Math.max(0,1-Math.abs(t-blinkTime-.118)*8.5):0
+ for(let m of masks)for(let i=0;i<7;i++){
+ let a=m.morphTargetInfluences,v=i===6?blink:i+1===id?1-blink:0
+ a[i]+=(v-a[i])*(blink?1:k);if(Math.abs(a[i]-v)>.0001)dirty=true}
+ let dstRoll=[.101,.046,-.134,.09,-.03,.04,-.095][id];roll+=(dstRoll-roll)*k;if(Math.abs(dstRoll-roll)>.0001)dirty=true
+ nodes[1].rotation.set(.005+(live?.018*Math.sin(1.83*t):0),.043+(live?.012*Math.sin(.89*t):0),roll+(live?.018*Math.sin(1.53*t):0))
+ let cy=focus-(mobile?.042:0)*dist
+ camera.position.set(12*Math.sin(az)*Math.cos(el),cy+12*Math.sin(el),12*Math.cos(az)*Math.cos(el));camera.lookAt(0,cy,0)
+ camera.left=-dist*.5*w/h;camera.right=-camera.left;camera.top=dist*.5;camera.bottom=-camera.top;camera.updateProjectionMatrix()
+ $('#shade').style.top=(50+100*(cy-.12)/dist-4.5)+'%'
+ $('#shade').style.width=(100*3.1/dist)+'vh'
+ $('p').style.display=(mobile||close||zoom>1.1||w/h<1.25)?'none':'block'
+ $('#shade').style.opacity=close||zoom>1.05||el>.25||el<0?0:1
+ renderer.render(scene,camera)
+}requestAnimationFrame(draw)
+</script></html>
