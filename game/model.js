@@ -9,7 +9,7 @@
     [[1, .115, .218], [.40, .027, .078]],
     [[.379, .699, 1], [.046, .134, .30]],
     [[.698, .391, 1], [.205, .066, .389]],
-    [[1, .736, .376], [.37, .201, .079]]
+    [[1, .736, .376], [.37, .201, .079]], [[.92,.025,.095],[.165,.006,.024]]
   ];
 
   // The source model's stitched grids have independent vertex ranges. Keep
@@ -62,6 +62,9 @@
   // and its captive glints receive the small, tangential eye movement.
   function eyelids(T, geo, kind) {
     const pos = geo.attributes.position, delta = geo.morphAttributes.position.pop();
+    // Separate upper face, brows and smile. Each row mixes three parts of the original sculpt.
+    const recipes=[[1,3,0],[0,4,3],[3,4,1],[4,5,5],[2,4,5],[5,5,1],[1,4,4],[6,4,1],[3,1,0]]
+    const extra=recipes.map(()=>new Float32Array(pos.count*3))
     const closing = new Float32Array(pos.count * 3);
     const pupils = new Float32Array(pos.count);
     let iris = false, face = false;
@@ -71,11 +74,17 @@
       if (size !== 8643 && size !== 162) iris = false;
       if (size === 1615 || size === 1653) face = true;
       if ((kind === 4 && size === 473) || (kind === 5 && size === 1003)) face = false;
-      if (!face) return;
       const brow = size === 306 && pos.getY(a) > -.16;
+      const part=brow?1:!face?2:0;
+      recipes.forEach((row,j)=>{
+        const src=geo.morphAttributes.position[row[part]-1];
+        if(src)extra[j].set(src.array.subarray(a*3,b*3),a*3)
+      })
+      if (!face) return;
       if (!brow) closing.set(delta.array.subarray(a*3, b*3), a*3);
       if (iris) pupils.fill(1,a,b);
     });
+    for(const arr of extra)geo.morphAttributes.position.push(new T.BufferAttribute(arr,3));
     geo.setAttribute('closedDelta',new T.BufferAttribute(closing,3));
     geo.setAttribute('irisWeight',new T.BufferAttribute(pupils,1));
   }
@@ -83,15 +92,25 @@
   // GPU deformation fields shared across clothing materials, including
   // the skirt seams and the fingers holding them. Hair roots are pinned.
   const rig = {
+    Accessories: {
+      declarations:'uniform vec4 plaits;',
+      pose:`
+        float loose=smoothstep(.9,1.1,abs(position.x))*(1.-smoothstep(-.05,.72,position.y));
+        transformed.x+=loose*plaits.x*.32;
+        transformed.z+=loose*(plaits.z+plaits.w)*.44;
+      `
+    },
     Costume: {
-      declarations: 'uniform vec4 wardrobe;',
+      declarations: 'uniform vec4 wardrobe; uniform vec4 plaits;',
       pose: `
         float sideX = position.x-.076;
         float upper = smoothstep(1.09,2.82,position.y);
         float sleeve = smoothstep(.405,.933,abs(sideX))*smoothstep(1.48,2.02,position.y);
         float hem = smoothstep(.38,.95,length(vec2(sideX,position.z)))*(1.-smoothstep(1.57,2.15,position.y));
         transformed.x += upper*wardrobe.x + sideX*(sleeve*wardrobe.w*.46 + hem*wardrobe.y);
-        transformed.y += upper*wardrobe.y + sleeve*wardrobe.w;
+        transformed.y += upper*wardrobe.y + sleeve*wardrobe.w + hem*plaits.w*.48;
+        transformed.x += hem*plaits.x*.26;
+        transformed.z += hem*plaits.x*sideX*.13;
         transformed.z += upper*wardrobe.z + (sleeve*.5+hem*.31)*wardrobe.w;
       `
     },
@@ -99,6 +118,9 @@
       declarations: 'uniform vec4 plaits;',
       pose: `
         float hand = sign(position.x);
+        float pendant=(1.-smoothstep(.095,.15,abs(abs(position.x)-.855)))*smoothstep(.656,.758,-position.y)*smoothstep(.42,.53,position.z);
+        transformed.x+=pendant*plaits.x*.25;
+        transformed.y+=pendant*abs(plaits.x)*.12;
         float drop = smoothstep(.12,2.7,.50-position.y);
         float tail = smoothstep(.82,1.16,abs(position.x))*drop;
         transformed.x += tail*(plaits.x + hand*plaits.y);
@@ -296,6 +318,31 @@
     });
     data.nodes.forEach((n,i)=>n.children?.forEach(j=>nodes[i].add(nodes[j])));
     const body=nodes[0], neck=nodes[1];
+    // Draped garnet chains attached to the waist of the blood-moon dress.
+    const jewels=new T.Group();body.add(jewels);jewels.visible=false;
+    const chain=new T.MeshStandardMaterial({color:0xffd78b,metalness:.42,roughness:.28})
+    const garnet=new T.MeshStandardMaterial({color:0xc01043,metalness:.2,roughness:.17})
+    for(const side of [-1,1]){
+      for(const low of [0,.088]){
+        const path=[]
+        for(let j=0;j<=28;j++){
+          const t=j/28, a=t*1.35, fall=(.19+low)*sin(t*PI)
+          const r=.506+.855*fall
+          path.push(new T.Vector3(.076+side*r*sin(a),2.185-fall,.842*r*cos(a)+.045))
+        }
+        jewels.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(path),32,.009,5,false),chain))
+        if(low)for(let j=1;j<28;j+=2){
+          let bead=new T.Mesh(new T.SphereGeometry(.017,7,5),chain);bead.position.copy(path[j]);jewels.add(bead)
+        }
+      }
+    }
+    for(let i=0;i<2;i++){
+      const ruby=new T.Mesh(new T.OctahedronGeometry(i?.065:.086),i?garnet:chain)
+      ruby.scale.y=1.42;ruby.position.set(.076,2.175,i?.524:.483);jewels.add(ruby)
+    }
+    const rim=new T.DirectionalLight(0xff93bc,1.1);rim.position.set(1,3,-4);scene.add(rim);
+    const fire=new T.PointLight(0xffab68,1,10,1.3);fire.position.set(-2.7,3.2,2.3);scene.add(fire);
+    let redNight=false;
     scene.add(body,new T.HemisphereLight(0xfff5ff,0xffddec,1.37));
     function sun(color, power, x,y,z) {
       const light=new T.DirectionalLight(color,power);
@@ -310,7 +357,7 @@
     let expression=0, action='idle', start=0, fixedGaze=0, orbit=0;
     let lookX=0,lookY=0,eyeX=0,eyeY=0,pitch=.005,yaw=.043,tilt=.101;
     let lag=0,velocity=0, fan=0,fanV=0, rise=0, riseV=0, costume=0;
-    const rolls=[.101,.045,-.103,.084,-.039,.03,-.084];
+    const rolls=[.101,.045,-.103,.084,-.039,.03,-.084,.102,-.06,.136,-.086,.068,-.04,.069,-.09,.116];
     const limit = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const scale = limit ? .32 : 1;
     const fps = limit ? 24 : 40;
@@ -324,39 +371,49 @@
       last=ms;
       const side=Math.max(canvas.clientWidth,canvas.clientHeight);
       if(!side)return;
-      const pixels=Math.min(1232, Math.round(side*Math.min(2,devicePixelRatio || 1)));
+      const pixels=Math.min(1232, Math.round(side*clamp(devicePixelRatio || 1,1.42,2)));
       if(size!==pixels){size=pixels;renderer.setSize(size,size,false)}
       now+=dt;
       const age=now-start, pulse=(duration)=>age<duration?sin(PI*age/duration)**2:0;
       const active=age<1.5;
+      const giggle=action==='giggle'?pulse(1.36)*sin(18*age):0;
+      const stamp=action==='stamp'?pulse(.67)*sin(12*age):0;
+      const recoil=action==='recoil'?pulse(.74):0;
+      const peek=action==='peek'?pulse(1.5):0;
+      const tiltTo=action==='tilt'?pulse(1.68):0;
+      const pluck=action==='twirl'?pulse(2.8):0;
       const wave=active?sin(PI*age*4)*Math.exp(-2.65*age):0;
       const nod=action==='nod'?pulse(.54)+.35*pulse(1):0;
       const pat=action==='pat'?pulse(1.12):0, poke=action==='poke'?pulse(.54):0;
       const shake=action==='shake'?wave:0;
       const lean=action==='lean'?pulse(1.49):0, flick=action==='hair'?pulse(.9):0;
       const jump=action==='jump'?pulse(.64):0, land=action==='jump'&&age<1?sin(PI*clamp((age-.54)/.32,0,1))**2:0;
-      const targetX=fixedGaze || lookX;
+      const targetX=fixedGaze || (action==='twirl'?.8*pluck:lookX);
       const targetY=fixedGaze ? .18 : lookY;
       const k=1-Math.exp(-dt*14), fast=1-Math.exp(-dt*23);
       eyeX+=(targetX-eyeX)*fast;eyeY+=(-targetY-eyeY)*fast;
-      const rollTarget=rolls[expression]+scale*(.019*sin(now*1.47)+.065*pat-.078*poke+.05*shake+.067*flick-.024*eyeX);
-      const pitchTarget=.005+scale*(.01*sin(now*1.81)+.059*targetY+.087*nod+.066*pat-.038*lean-.064*poke);
-      const yawTarget=.043+scale*(.011*sin(now*.92)+.123*targetX+.229*shake-.098*poke+.077*flick);
+      const rollTarget=rolls[expression]+scale*(.019*sin(now*1.47)+.065*pat-.078*poke+.05*shake+.067*flick-.024*eyeX+.055*giggle+.066*peek-.20*tiltTo-.15*pluck);
+      const pitchTarget=.005+scale*(.01*sin(now*1.81)+.059*targetY+.135*nod+.098*stamp-.087*recoil+.038*giggle+.065*pluck+.066*pat-.038*lean-.064*poke);
+      const yawTarget=.043+scale*(.011*sin(now*.92)+.123*targetX+.229*shake+.24*peek+.19*pluck-.098*poke+.077*flick);
       const lastYaw=yaw,lastRoll=tilt;
       tilt+=k*(clamp(rollTarget,-.138,.175)-tilt);
       pitch+=k*(pitchTarget-pitch);
       yaw+=k*(yawTarget-yaw);
       const breath=scale*.017*sin(now*2.08);
-      const sideMotion=scale*(.02*sin(now*1.41)+.033*targetX-.074*poke+.035*shake);
-      const height=breath-scale*(.055*pat+.023*nod+.045*land);
-      const forward=scale*(.108*lean-.041*poke+.018*nod);
+      const sideMotion=scale*(.02*sin(now*1.41)+.033*targetX-.074*poke+.086*peek-.053*stamp+.035*shake);
+      const height=breath+.032*giggle+.022*stamp-scale*(.055*pat+.023*nod+.045*land);
+      const forward=scale*(.108*lean-.041*poke-.125*recoil+.086*peek+.018*nod);
       // The outside bow sits higher during a wink, so shorten that hop.
       const room = .114 - .055*ease((.026-tilt)/.134);
-      body.position.y=scale*room*jump;
-      body.rotation.y=orbit;
+      body.position.y=scale*(room*jump+.046*Math.max(0,stamp));
+      body.rotation.y+=(orbit+(action==='turn'?2.24:0)+scale*(.056*stamp+.11*pluck+.025*sin(now*1.6))-body.rotation.y)*k;
+      body.rotation.z=scale*(.009*sin(now*.9)+.013*giggle);
+      jewels.position.set(sideMotion*.71,height*.7,forward*.67);
+      fire.intensity=1.35+.28*sin(5*now)+.19*sin(9*now);
+      rim.intensity=(redNight?3.32:1.22)+.16*sin(2*now);
       neck.position.set(sideMotion,4.02+height,forward);
       neck.rotation.set(pitch,yaw,tilt);
-      uniforms.wardrobe.value.set(sideMotion,height,forward,scale*(.012*sin(now*2.08+.85)+.051*jump+.041*flick+.027*lean+.023*pat));
+      uniforms.wardrobe.value.set(sideMotion,height,forward,scale*(.012*sin(now*2.08+.85)+.051*jump+.041*flick+.027*lean+.023*pat+.11*pluck+.063*giggle+.062*stamp));
 
       // Two coupled pendulums for inertial sway, spread and bounce.
       velocity+=(.6*(yaw-lastYaw)-1.55*(tilt-lastRoll))*11;
@@ -365,12 +422,12 @@
         const h=dt/steps;
         const rest=.101-tilt+.011*sin(now*2.42);
         velocity+=h*(75*(rest-lag)-9.1*velocity);lag+=h*velocity;
-        fanV+=h*(91*(.141*flick+.068*jump+.034*pat+.011*sin(2*now)-fan)-8*fanV);fan+=h*fanV;
+        fanV+=h*(91*(.141*flick+.13*pluck+.068*jump+.034*pat+.011*sin(2*now)-fan)-8*fanV);fan+=h*fanV;
         riseV+=h*(83*(.056*land+.032*flick-.066*jump-rise)-8.3*riseV);rise+=h*riseV;
       }
       uniforms.plaits.value.set(clamp(lag,-.22,.26)*scale,fan*scale,scale*(.023*sin(1.84*now)-.038*flick),rise*scale);
       if(now>blinkAt+.245)blinkAt=now+2.65+Math.random()*3;
-      const blink=expression===2||expression===6 ? 0 : ease(1-Math.abs(now-blinkAt-.105)/.105);
+      const blink=[2,6,11,14].includes(expression) ? 0 : ease(1-Math.abs(now-blinkAt-.105)/.105);
       uniforms.gaze.value.set(eyeX*(expression===3?.45:1),eyeY,blink);
       for(const mesh of masks){
         const a=mesh.morphTargetInfluences;
@@ -393,14 +450,34 @@
     render(performance.now());
     return {
       react(index=0,motion='nod',direction=0){
-        expression=clamp(Number(index)|0,0,6);
+        expression=clamp(Number(index)|0,0,15);
         action=motion;fixedGaze=clamp(+direction||0);start=now;
       },
       look(x=0,y=0){lookX=clamp(+x||0);lookY=clamp(+y||0)},
+      light(sky){
+        redNight=sky==='blood'
+        rim.color.set(({dawn:0xffdcbc,day:0xfffbd2,dusk:0xff8556,night:0xd694ff,rain:0x649fff,snow:0xa2e6ff,blood:0xff173e})[sky]||0xff92bd)
+        fire.color.set(redNight?0xff3454:0xffab68)
+      },
+      photos(){
+        const original=worn,out=[],before=body.rotation.y,turn=neck.rotation.clone()
+        body.rotation.y=0;neck.rotation.set(.004,.042,.06)
+        const portrait=camera.clone()
+        portrait.left=-1.64;portrait.right=1.64;portrait.top=3.03;portrait.bottom=-.25;portrait.updateProjectionMatrix()
+        const scratch=document.createElement('canvas');scratch.width=scratch.height=340
+        const g=scratch.getContext('2d')
+        for(let i=0;i<4;i++){
+          this.accessory(i);renderer.render(scene,portrait)
+          g.clearRect(0,0,340,340);g.drawImage(canvas,0,0,340,340)
+          out.push(scratch.toDataURL('image/webp',.94))
+        }
+        this.accessory(original);body.rotation.y=before;neck.rotation.copy(turn);renderer.render(scene,camera)
+        return out
+      },
       style(index=0){
         const selected=dye[index]?+index:0;
         if(selected!==costume){
-          costume=selected;
+          costume=selected;jewels.visible=costume===5;
           for(const paint of outfits)paint(costume);
         }
       },

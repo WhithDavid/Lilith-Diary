@@ -15,7 +15,8 @@ async function pack(){
  const scripts=['../src/three.min.js','model.js','tea.js','prank.js','audio.js','main.js']
  const code=scripts.map(f=>'<script>\n'+read(f).replace(/<\/script/gi,'<\\/script')+'\n</script>').join('\n')
  let page=read('scene.html')
- .replace('/*STYLES*/',()=>['scene.css','panels.css','tea.css','prank.css'].map(read).join('\n'))
+ .replace('/*STYLES*/',()=>['scene.css','panels.css','tea.css','prank.css','moon.css'].map(read).join('\n'))
+ .replace('blood.webp',()=>'data:image/webp;base64,'+fs.readFileSync(fs.existsSync('blood.webp')?'blood.webp':'room.webp').toString('base64'))
  .replace('room.webp',()=>'data:image/webp;base64,'+fs.readFileSync('room.webp').toString('base64'))
  .replace('<!--LICENSE-->',()=>'<!--'+read('../src/LICENSE-three.txt')+'-->')
  .replace('<!--CODE-->',()=>'<script>window.items='+JSON.stringify(images)+';window.lilithData="'+model+'";</script>'+code)

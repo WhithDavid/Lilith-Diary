@@ -42,7 +42,35 @@
   const two=n=>String(n).padStart(2,'0');
   const f='prank-';
   const flourish=`<svg class="prank-fleur" viewBox="0 0 104 93" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M2 77Q3 18 43 15Q66 14 57 28Q50 36 44 28Q40 20 49 21M6 54Q18 44 18 30Q19 3 99 2M23 42Q30 19 37 28T23 42M55 10H87"/><path fill="currentColor" d="m14 14 2 8 7 2-7 2-2 8-2-8-7-2 7-2Zm55-7 3 3-3 3-3-3Z"/></svg>`;
+  rules.push(
+    ['偷吃蛋糕','她转身时点蛋糕，吃到三口。她回头就要停手。','我的草莓呢？',9],
+    ['魔镜分身','找出头饰与另外两人不同的莉莉丝。','究竟哪个才是我呢？',7],
+    ['消失的发卡','记住三面镜子的头饰，找出变了的那一面。','记得看我的发梢。',8],
+    ['反向指令','选择箭头的反方向，连续成功三次。','跟着箭头走嘛。',2],
+    ['蝙蝠来袭','连续抓住三只蝙蝠，小心别碰到爱心。','我的小跟班可不好抓。',9],
+    ['月影弹幕','移动爱心躲开蝙蝠。拖动或按方向键，能受两次伤。','小心我的蝙蝠！',12],
+    ['镜中迷局','记住四面镜子的头饰，找出悄悄换装的那一个。','挑出真正的我吧。',7],
+    ['谎言契约','金色月亮听正令，粉色爱心听反令。连答四次。','还敢相信我吗？',3],
+    ['血月之舞','拖动爱心或按方向键闪避。坚持十五秒，别被击中三次。','捉到你就归我了。',12],
+    ['抓住莉莉丝','从四扇窗里抓到莉莉丝三次。别点到蝙蝠。','猜猜接下来我会从哪边探头？',2],
+    ['禁止心动','星星经过金色区域时按节拍。五拍中命中三次。','别听我的倒数哦。',8],
+    ['人偶捉迷藏','她躲进了房间。找出露出双眼的小人偶两次。','你找不到我的。',15],
+    ['最后的恶作剧','只点真正的金色星星。按钮会换位，连续点中三次。','最后一次，真的！',11])
+  intro.push('cake','mirror','crown','moon','bat','heart','mirror','both','bat','heart','star','moon','star')
+  const lastSets={}
   window.startPrank = function startPrank(ctx) {
+    const boss=!!ctx.boss,endless=!!ctx.endless
+    const pool=[...Array.from({length:11},(_,i)=>i),14,15,16,17]
+    function draw(){
+      const a=shuffled(pool),last=lastSets[endless?'loop':'classic']||[]
+      if(last.includes(a[0])){const j=a.findIndex(k=>!last.includes(k));if(j>0)[a[0],a[j]]=[a[j],a[0]]}
+      const poolFinal=[4,10,17]
+      const first=a.filter(i=>!poolFinal.includes(i)).slice(0,4)
+      const fin=a.filter(i=>poolFinal.includes(i)).find(i=>!last.includes(i))
+      const hand=first.concat(fin??10)
+      lastSets[endless?'loop':'classic']=hand;return hand
+    }
+    const deck=boss?[11,12,13]:draw()
     const panel=document.createElement('section');
     panel.className='prank-panel';
     panel.setAttribute('aria-label','恶作剧挑战');
@@ -59,20 +87,21 @@
     ctx.root.appendChild(panel);
     const $=name=>panel.querySelector('.'+f+name);
     const head=$('title'), count=$('count'), track=$('track'), rule=$('rule'),board=$('board'),foot=$('foot'), clock=$('clock');
-    let idx=0,results=[],disposed=false,elapsed=0,last=0,raf=0,onTick=null,accept=null;
+    let idx=deck[0],pos=0,best=0,streak=0,wrong=0,results=[],disposed=false,elapsed=0,last=0,raf=0,onTick=null,accept=null;
     let score=()=>results.filter(Boolean).length;
     const tell=(line,expression,motion='nod',gaze=0)=>ctx.say(line,expression,motion,gaze);
     const button=(label,cls)=>`<button type="button" class="prank-action prank-${cls}">${label}</button>`;
     const note=(html)=>{ foot.innerHTML=`<div class="prank-note">${html}</div>`; };
     const badge=(kind)=>`<div class="prank-emblem">${icon(kind)}</div>`;
     function header(){
-      count.textContent='第 '+two(idx+1)+' / 05 幕';
+      count.textContent=endless?'第 '+(pos+1)+' 幕':boss?'第 '+two(pos+1)+' / 03 幕':'第 '+two(pos+1)+' / 05 幕';
+      panel.dataset.game=idx;panel.dataset.pos=pos;
       head.textContent=rules[idx][0];
-      track.innerHTML=rules.map((_,n)=>`<b class="prank-${n<results.length?(results[n]?'hit':'lost'):n===idx?'now':'future'}"></b>`).join('');
+      track.innerHTML=endless?'连胜 '+streak:deck.map((_,n)=>`<b class="prank-${n<results.length?(results[n]?'hit':'lost'):n===pos?'now':'future'}"></b>`).join('');
       track.setAttribute('aria-label','已成功 '+score()+' 幕');
     }
     function stop(){
-      cancelAnimationFrame(raf);onTick=null;accept=null;clock.hidden=true;
+      cancelAnimationFrame(raf);panel.classList.remove('field');panel.onpointermove=panel.onpointerdown=null;board.onpointermove=board.onpointerdown=null;board.classList.remove('arena');onTick=null;accept=null;clock.hidden=true;
     }
     function advance(now){
       if(disposed||!onTick||document.hidden)return;
@@ -99,9 +128,9 @@
       stop();header();panel.dataset.step='ready';
       const [,hint,speech,expression]=rules[idx];
       rule.textContent=hint;
-      board.innerHTML=badge(intro[idx]);
-      foot.innerHTML=button(idx===0?'开始挑战':'准备好了','go')+
-        (idx===0?'<span class="prank-goal">五幕中赢三幕即可过关</span>':'');
+      board.innerHTML=idx===5||idx===6||idx===7||idx===11?`<img class="prank-art" src="${window.items[idx===5?'cake':idx===7?'crown':'dress']}" alt="">`:badge(intro[idx]);
+      foot.innerHTML=button(pos===0?(boss?'迎接血月':'开始挑战'):'准备好了','go')+
+        (pos===0?'<span class="prank-goal">'+(boss?'三幕全胜解锁血月礼装':endless?'失误两次后结算':'五幕中赢三幕即可过关')+'</span>':'');
       tell(speech,expression);
       $('go').onclick=begin;
     }
@@ -109,27 +138,33 @@
       if(disposed||panel.dataset.step!=='ready')return;
       panel.dataset.step='play';elapsed=0;
       ctx.sound('tap');
-      [bell,shuffle,mislead,echo,ending][idx]();
+      [bell,shuffle,mislead,echo,ending,cake,mirror,mirror,opposite,bats,dodge,mirror,opposite,dodge,chase,rhythm,hide,finalTrick][idx]();
       last=performance.now();tick();
     }
     function settle(ok,reason){
       if(disposed||panel.dataset.step!=='play')return;
-      stop();panel.dataset.step=ok?'win':'loss';results.push(ok);header();
-      tell((ok?positive:negative)[idx],ok?[4,5,4,5,2][idx]:6,ok?'shake':'jump');
+      stop();panel.dataset.step=ok?'win':'loss';results.push(ok);if(ok)streak++;else{streak=0;wrong++}best=Math.max(streak,best);header();
+      tell((ok?positive:negative)[idx]||(ok?'这都能被你发现？':'再来呀，我等着呢。'),ok?[4,5,8,10,2,13,11,9,5,4,14,10,9,6,13,11,10,14][idx]:7,ok?'recoil':'giggle');
       ctx.sound(ok?'win':'miss');
       board.innerHTML=`<div class="prank-outcome">${icon(ok?'star':'bat')}<strong>${ok?'识破了！':'中计了…'}</strong></div>`;
       rule.textContent=reason;
-      foot.innerHTML=button(idx===4?'查看战果':'下一幕','next');
+      const over=endless?wrong>=2:pos===deck.length-1;
+      foot.innerHTML=button(over?'查看战果':'下一幕','next')+(endless&&!over?'<button class="prank-bank linebtn">收下奖励</button>':'');
+      function collect(){
+        if(disposed||panel.dataset.step==='finished')return
+        panel.dataset.step='finished'
+        const n=score(),won=boss?n===3:n>=3,perfect=won&&n===results.length
+        ctx.finish({score:n,combo:best,total:results.length,won,coins:5+n*(boss?14:7)+(won?10:0)+best*2+(perfect?8:0),heart:1+Math.min(n,12)+(won?2:0),
+          title:boss?(won?'血月的主人':'还差一步'):(perfect?'完美谢幕':won?'小恶魔认输啦':'这局莉莉丝赢了'),
+          text:(boss?(won?'获得血月礼装、绯月夜景和隐藏日记。':'三幕全胜就能获得血月礼装。'):'最高连胜 '+best+' 幕，连胜奖励 '+(best*2)+' 金币。')+(perfect?' 全胜再加 8 金币！':'')})
+      }
+      if($('bank'))$('bank').onclick=collect
       $('next').onclick=()=>{
-        if(disposed||!['win','loss'].includes(panel.dataset.step))return;
-        ctx.sound('tap');
-        if(idx<4){idx++;displayIntro();return}
-        const n=score(),won=n>=3;
-        panel.dataset.step='finished';
-        ctx.finish({score:n,total:5,won,coins:5+n*7+(won?10:0),heart:1+n+(won?2:0),
-          title:n===5?'恶作剧克星':won?'小恶魔认输啦':'这局莉莉丝赢了',
-          text:n===5?'「一次都没骗到？下回要让你出题！」':won?'「好啦，算你厉害。下次我可不会放水了。」':'「嘿嘿，再来一局？猜猜我会换哪一招。」'});
-      };
+        if(disposed||!['win','loss'].includes(panel.dataset.step))return
+        if(over)return collect()
+        pos++;if(pos===deck.length)deck.push(...draw())
+        idx=deck[pos];displayIntro()
+      }
     }
     function choose(n){
       const fn=accept;
@@ -138,7 +173,8 @@
       if(fn===accept)fn(n);
     }
     function key(e){
-      if(disposed||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.repeat||!accept)return;
+      if(disposed||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.repeat&&![10,13].includes(idx)||!accept)return;
+      if((idx===10||idx===13)&&['ArrowLeft','ArrowRight','a','d'].includes(e.key)){e.preventDefault();choose(['ArrowLeft','a'].includes(e.key)?0:1);return}
       if(/^[1-4]$/.test(e.key)){e.preventDefault();choose(Number(e.key)-1)}
     }
     function row(kinds,texts,locked=false){
@@ -184,21 +220,21 @@
       onTick=t=>{
         if(t>=openAt){
           if(!accept){
-            const finalCards=row(order.map(()=>'seal'),order.map(i=>cards[i]));
+            const finalCards=row(order.map(()=>'seal'),['左','中','右']);
             $('row').classList.add('prank-shuffle');
             finalCards.forEach((node,i)=>pose(node,i));
             note('点选藏有爱心的牌');
             tell('我猜是这张！',3,'lean',final===0?1:-1);
-            accept=n=>{if(n<3)settle(n===final,'爱心藏在'+names[final]+'的 '+cards[target]+' 牌里。')};
+            accept=n=>{if(n<3)settle(n===final,'爱心藏在'+names[final]+'的牌里。')};
           }
-          if(timer(openAt,6700))settle(false,'时间到，爱心在'+names[final]+'的 '+cards[target]+' 牌里。');
+          if(timer(openAt,6700))settle(false,'时间到，爱心在'+names[final]+'的牌里。');
           return;
         }
         if(t<hideAt)return;
         if(step===-1){
-          nodes[target].innerHTML=icon('seal')+'<span>'+cards[target]+'</span>';
+          nodes[target].innerHTML=icon('seal')+'<span>✦</span>';
           nodes[target].setAttribute('aria-label','牌背 '+cards[target]);
-          note('正在换位…');step=0;
+          nodes.forEach(b=>{b.lastElementChild.textContent='✦';b.setAttribute('aria-label','牌背')});note('正在换位…');step=0;
           tell('转个圈，藏起来。',0);
         }
         if(t<start)return;
@@ -279,6 +315,225 @@
         }
         if(timer(reveal,5600))settle(false,'时间到了。这次双翼心在第 '+(goal+1)+' 张牌上。');
       };
+    }
+    
+    function cake(){
+      board.innerHTML='<button class="sweet"><img src="'+window.items.cake+'" alt="偷吃一口"></button>'
+      let bites=0,prev=-1,phase=0,period=2940+pick(450)
+      const b=board.firstChild
+      b.onclick=()=>choose(0)
+      accept=i=>{
+        if(i!==0||b.disabled)return
+        if(phase!==1)return settle(false,'被抓住了！等她转过身再偷吃。')
+        b.disabled=true;ctx.sound('magic')
+        if(++bites>=3)return settle(true,'三口吃完，盘子里只剩一颗草莓。')
+        note('已经偷吃 '+bites+' 口，等她下次转身。')
+        b.firstChild.style.transform='scale('+(1-.17*bites)+')'
+      }
+      onTick=t=>{
+        let s=t%period
+        phase=s<950?0:s<period-380?1:2
+        if(prev!==phase){
+          prev=phase
+          if(phase===1)b.disabled=false
+          rule.textContent=['她正看着你','她转身了！点一次蛋糕','她要回头了，停！'][phase]
+          tell(['一口也不许吃。','窗外是谁呀？','我听到声音了。'][phase],[1,3,4][phase],phase===1?'turn':'nod')
+          if(!b.disabled)note('偷吃 '+bites+' / 3　每次转身只能吃一口')
+        }
+        if(timer(0,period*5))settle(false,'她把蛋糕藏起来啦。')
+      }
+    }
+    function mirror(){
+      const memory=idx!==6,n=idx===11?4:3,where=pick(n),all=shuffled([0,1,2,3]),base=all[0]
+      const before=all.slice(0,n),after=memory?before.slice():Array(n).fill(base)
+      after[where]=memory?all[(where+1+pick(3))%4]:all[1]
+      const portraits=ctx.photos()
+      const show=(arr,lock)=>{
+        board.innerHTML='<div class="reflections">'+arr.map((i,j)=>`<button class="mirror" ${lock?'disabled':''} aria-label="第 ${j+1} 面镜子"><img src="${portraits[i]}" alt=""><span>${['Ⅰ','Ⅱ','Ⅲ','Ⅳ'][j]}</span></button>`).join('')+'</div>'
+        board.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>choose(i))
+      }
+      const openAt=memory?(boss?4300:3300):0
+      let hidden=false
+      if(memory){show(before,true);note('记住每面镜子里的头饰');tell('把每个我，都记住哦。',8,'tilt')}
+      onTick=t=>{
+        if(memory&&!hidden&&t>=openAt-440){hidden=true;board.innerHTML=badge('moon')}
+        if(!accept&&t>=openAt){
+          show(after,false);note(memory?'哪一面换了头饰？':'哪一面的头饰和别人不同？')
+          tell('是左边吗？还是右边？',7,'giggle')
+          accept=i=>{if(i<n)settle(i===where,'第 '+(where+1)+' 面镜子里的我'+(memory?'换了头饰。':'与众不同。'))}
+        }
+        if(timer(openAt,7000))settle(false,'时间到，答案是第 '+(where+1)+' 面镜子。')
+      }
+    }
+    function opposite(){
+      let phase=0,now=0,goal=0
+      const arrows=['←','↑','↓','→']
+      function deal(){
+        const reverse=!boss||Math.random()<.5,value=pick(4)
+        goal=reverse?3-value:value
+        rule.innerHTML=icon(reverse?'heart':'moon')+(reverse?' 反向 ':' 同向 ')+'<b class="arrow">'+arrows[value]+'</b>　'+(phase+1)+' / '+(boss?4:3)
+        board.innerHTML='<div class="dirkeys">'+arrows.map(a=>'<button>'+a+'</button>').join('')+'</div>'
+        board.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>choose(i))
+        note(boss?'月亮同向　·　爱心反向':'点击与提示相反的方向')
+        tell('我选 '+arrows[(goal+1+pick(3))%4]+'！',3,'peek',value===0?-1:1)
+      }
+      deal()
+      accept=i=>{
+        if(elapsed<now)return
+        if(i!==goal)return settle(false,'刚才要选 '+arrows[goal]+'，记得看清契约。')
+        if(++phase===(boss?4:3))return settle(true,'没有一条假指令骗过你。')
+        now=elapsed+180;ctx.sound('tap');deal()
+      }
+      onTick=()=>{if(timer(0,boss?12000:10400))settle(false,'时间到了，下一次再来。')}
+    }
+    function bats(){
+      let phase=-1,caught=0,target=pick(4),active=false
+      accept=i=>{
+        if(!active)return
+        if(i!==target)return settle(false,'碰到爱心了。等蝙蝠出现再点。')
+        active=false;ctx.sound('pat')
+        if(++caught===3)return settle(true,'三只蝙蝠全都抓到啦！')
+        board.querySelectorAll('button')[target].style.opacity=.12;note('已抓到 '+caught+' / 3')
+      }
+      onTick=t=>{
+        if(Math.floor(t/1420)!==phase){
+          phase=Math.floor(t/1420);target=(target+1+pick(3))%4;active=true
+          const list=Array(4).fill('heart');list[target]='bat'
+          row(list,['Ⅰ','Ⅱ','Ⅲ','Ⅳ']);note('已抓到 '+caught+' / 3')
+        }
+        if(timer(0,8550))settle(false,'小蝙蝠全飞走了。')
+      }
+    }
+    function dodge(){
+      panel.classList.add('field');board.classList.add('arena')
+      board.innerHTML='<canvas class="shower" aria-label="拖动爱心闪避蝙蝠"></canvas>'
+      const cv=board.firstChild,g=cv.getContext('2d'),bat=new Image(),heart=new Image()
+      bat.src=window.items.bat;heart.src=window.items.heart
+      const lanes=boss?9:7,duration=boss?15000:10000
+      let lane=Math.floor(lanes/2),damage=0,next=0,safe=0,lastHole=lane,shots=[]
+      note('拖动爱心　·　← → 移动')
+      const move=e=>{const r=cv.getBoundingClientRect();lane=Math.max(0,Math.min(lanes-1,Math.floor((e.clientX-r.left)*lanes/r.width)))}
+      cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);move(e)}
+      cv.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')move(e)}
+      accept=i=>{if(i<2)lane=Math.min(lanes-1,Math.max(0,lane+(i?1:-1)))}
+      onTick=t=>{
+        const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return
+        if(cv.width!==w*2||cv.height!==h*2){cv.width=w*2;cv.height=h*2;g.scale(2,2)}
+        const col=w/lanes,size=Math.min(.88*col,h*.212),y=h-size*.63
+        g.clearRect(0,0,w,h)
+        for(let i=0;i<lanes;i++){
+          g.fillStyle=i===lane?'#f797bf23':(i%2?'#12072344':'#fdf1d607');g.fillRect(i*col,0,col-1,h)
+        }
+        if(t>=next){
+          lastHole=Math.min(lanes-1,Math.max(0,lastHole+pick(3)-1))
+          const wall=boss&&t>5500&&pick(3)===0
+          const targets=shuffled(Array.from({length:lanes},(_,i)=>i).filter(i=>i!==lastHole&&(!wall||Math.abs(i-lastHole)>1))).slice(0,wall?lanes:boss?4:3)
+          shots.push({targets,start:t,d:boss?1840:2050})
+          next=t+(boss?1050-295*t/duration:1240)
+        }
+        for(const wave of shots){
+          const py=(t-wave.start)/wave.d*(h+size)-size*.45
+          for(const x of wave.targets){
+            g.drawImage(bat,(x+.5)*col-size/2,py-size/2,size,size)
+            if(t>safe&&x===lane&&Math.abs(py-y)<size*.58){
+              safe=t+1250;ctx.sound('miss');damage++;tell('抓住你了！',7,'giggle')
+              if(damage===3)return settle(false,'爱心被击中三次，找两排之间的空隙再移动。')
+            }
+          }
+        }
+        shots=shots.filter(w=>t-w.start<w.d)
+        g.globalAlpha=t<safe?.48:1;g.drawImage(heart,(lane+.5)*col-size/2,y-size/2,size,size);g.globalAlpha=1
+        rule.textContent='♥'.repeat(3-damage)+'　'+Math.max(0,Math.ceil((duration-t)/1000))+' 秒'
+        if(timer(0,duration))settle(true,damage?'你穿过了最后一阵蝠群！':'完美闪避，连裙角都没碰到。')
+      }
+    }
+
+
+    function chase(){
+      const face=ctx.photos()[2]
+      let hole=pick(4),caught=0,turn=-1,available=false
+      onTick=t=>{
+        const round=Math.floor(t/1480)
+        if(turn!==round){
+          turn=round;available=true;hole=(hole+1+pick(3))%4
+          board.innerHTML='<div class="reflections chase">'+[0,1,2,3].map(i=>'<button class="mirror" aria-label="窗户 '+(i+1)+'">'+(i===hole?'<img src="'+face+'" alt="莉莉丝">':icon('bat'))+'</button>').join('')+'</div>'
+          board.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>choose(i))
+          note('抓住 '+caught+' / 3　·　剩下 '+(6-turn)+' 次机会')
+          tell(turn%2?'我在这儿。':'扑空了吗？',turn%2?2:7,'peek',hole<2?-1:1)
+        }
+        if(timer(0,8880))settle(false,'窗户都关上啦。')
+      }
+      accept=i=>{
+        if(!available)return
+        if(i!==hole)return settle(false,'哎呀，摸到小蝙蝠的翅膀了。')
+        available=false;ctx.sound('magic');caught++;board.querySelectorAll('button')[hole].style.opacity=.38
+        if(caught===3)return settle(true,'一连三次被你抓住，下回我得换个地方藏。')
+        note('抓住 '+caught+' / 3')
+      }
+    }
+    function rhythm(){
+      const period=1710
+      let n=0,attempted=-1,beat=-1,lit=false
+      board.innerHTML='<div class="rhythm"><div class="tempo"><i></i><b>'+icon('star')+'</b></div><div class="beats"></div></div>'
+      foot.innerHTML=button('按节拍','beat')
+      const marker=board.querySelector('.tempo b'),meter=board.querySelector('.beats')
+      $('beat').onclick=()=>choose(0)
+      accept=i=>{
+        if(i||attempted===beat)return
+        attempted=beat
+        if(lit){n++;ctx.sound('magic')}else ctx.sound('miss')
+        meter.textContent=(lit?'正中！':'错过了')+'　已经命中 '+n+' 拍'
+        $('beat').disabled=true
+      }
+      onTick=t=>{
+        if(timer(0,5*period))return settle(n>=3,'五拍里跟上了 '+n+' 拍。')
+        const part=Math.floor(t/period),f=t%period/period
+        if(beat!==part){
+          beat=part;meter.textContent='第 '+(beat+1)+' / 5 拍　·　已命中 '+n;$('beat').disabled=false
+          tell(['三……','现在！','跟我来！','二……','快按！'][part],part%2?7:2,'tilt')
+        }
+        marker.style.left=(4+(beat%2?1-f:f)*92)+'%'
+        const hit=f>=.36&&f<=.64
+        if(hit!==lit){lit=hit;marker.classList.toggle('lit',lit);if(lit)ctx.sound('tap')}
+      }
+    }
+    function hide(){
+      const face=ctx.photos()[0]
+      let hiding,found=0,nextAt=0
+      function place(){
+        const old=hiding;do{hiding=pick(6)}while(old===hiding)
+        board.innerHTML='<div class="seek">'+[0,1,2,3,4,5].map((i)=>'<button aria-label="查找角落 '+(i+1)+'"><div class="peep"><img src="'+(i===hiding?face:window.items[['gift','bat','dress','cup','book','bat'][i]])+'" alt=""></div></button>').join('')+'</div>'
+        board.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>choose(i))
+        note('点她藏身的地方　·　'+found+' / 2')
+      }
+      place()
+      accept=i=>{
+        if(elapsed<nextAt)return
+        if(i!==hiding)return settle(false,'好险，刚才你发现的是我的收藏品。')
+        if(++found===2)return settle(true,'第二次连藏好的蝴蝶结也被看见了。')
+        ctx.sound('pat');nextAt=elapsed+360;place()
+      }
+      onTick=()=>{if(timer(0,11700))settle(false,'天黑了，她悄悄跑回去了。')}
+    }
+    function finalTrick(){
+      let n=0,from=-1,goal=-1
+      function trick(){
+        const a=shuffled(['star','moon','heart','bat']);let i=a.indexOf('star')
+        if(i===goal){const k=(i+1)%4;[a[i],a[k]]=[a[k],a[i]];i=k}
+        goal=i;from=elapsed
+        const keys=row(a,a.map(k=>k==='star'?'别点我':'点这里'))
+        keys.forEach((b,i)=>b.classList.add('sway'+(i%2)))
+        note('真星星　'+n+' / 3')
+        tell(['按写着点这里的。','嘻，换个位置！','这次选爱心吧？'][n],7,'giggle')
+      }
+      trick()
+      accept=i=>{
+        if(elapsed-from<200)return
+        if(i!==goal)return settle(false,'星星才是开门的钥匙。')
+        if(++n===3)return settle(true,'三颗星星都被你拿走啦，今晚认输！')
+        ctx.sound('magic');trick()
+      }
+      onTick=()=>{if(timer(0,8100))settle(false,'最后一颗星星溜走了。')}
     }
     document.addEventListener('visibilitychange',visibility);
     document.addEventListener('keydown',key);

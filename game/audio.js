@@ -13,13 +13,15 @@ window.musicBox=()=>{
  }
  function score(){
    if(document.hidden||!enabled)return
-   const i=bar++%melody.length,b=bass[Math.floor(i/6)]
+   const dark=document.body.dataset.mode==='revenge'
+   const i=bar++%melody.length,b=bass[Math.floor(i/6)]-(dark?5:0)
+   if(dark&&i%3===0)note(b-12,.01,1.4,.16,'triangle')
    if(i%6===0)note(b,0,2,.12)
    if(i%3===1)note(b+19,.018,1.5,.055)
-   if(melody[i]){note(melody[i],.005,1.59,.066);note(melody[i]+12,.017,.58,.011)}
+   if(melody[i]){note(melody[i]-(dark?5:0),.005,1.59,.066);note(melody[i]+(dark?7:12),.017,.58,.011)}
  }
  function play(name){
-   const tunes={tap:[83],win:[72,76,79,84],miss:[67,63,59],magic:[81,88,93],pat:[76,79],book:[71,76,78]}
+   const tunes={boss:[67,62,55,51,50,43],tap:[83],win:[72,76,79,84],miss:[67,63,59],magic:[81,88,93],pat:[76,79],book:[71,76,78]}
    ;(tunes[name]||tunes.tap).forEach((p,i)=>note(p,.092*i,name==='tap'?.25:.63,.106))
  }
  function set(value){

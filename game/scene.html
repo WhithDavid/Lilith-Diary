@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>莉莉丝的恶作剧日记</title>
+<title>莉莉丝的恶作剧日记 2.0 · 复仇夜</title>
 <style>/*STYLES*/</style>
 </head>
 <body data-mode="home">
@@ -18,9 +18,9 @@
 <symbol id="i-vine" viewBox="0 0 76 60"><g stroke="currentColor" fill="none" stroke-width="1.4"><path d="M5 57V22Q20 22 20 5H75M5 5h7q0 7-7 7Z"/><path d="M11 42q-1-27 31-27c14 0 10 12 3 9-7-4 5-16 21-14M24 31Q43 27 33 19Q25 17 24 31Q11 35 14 44"/></g><path d="m11 11 2 5 5 2-5 2-2 6-2-6-6-2 6-2ZM23 33l6 3-3 4z" fill="currentColor"/></symbol>
 </defs></svg>
 <div id="stage">
- <div id="room"></div><div id="atmos"></div><div id="dust"></div>
+ <div id="room"><div id="weather"></div></div><div id="lumen"></div><div id="atmos"></div><div id="dust"></div>
  <div id="actor"><div class="ground"></div><canvas id="doll" tabindex="0" aria-label="莉莉丝。点击头发、脸颊或蝴蝶结互动，拖动旋转，按回车摸头"></canvas></div>
- <div id="activity"></div>
+ <div id="activity"></div><div id="twinkle"></div>
  <div class="topbar">
   <div id="logo"><span>莉莉丝的恶作剧日记</span><small>LILITH’S MISCHIEF DIARY</small></div>
   <button class="exit" data-do="exit" aria-label="退出游戏，回到房间"><svg class="line"><use href="#i-back"/></svg><span id="heading"></span></button>
@@ -35,10 +35,12 @@
   <button data-do="wardrobe"><i><img data-img="dress" alt=""></i><b>衣橱</b></button>
   <button data-do="gift"><i><img data-img="gift" alt=""></i><b>送礼</b></button>
   <button data-do="diary"><i><img data-img="book" alt=""></i><b>日记</b><em id="unread" hidden></em></button>
+  <button data-do="sky"><i><svg class="moonface" viewBox="0 0 64 64"><defs><linearGradient id="cres" x2=".8" y2="1"><stop stop-color="#ffffdf"/><stop offset=".5" stop-color="#edaf65"/><stop offset=".78" stop-color="#93454a"/><stop offset="1" stop-color="#ffd69a"/></linearGradient></defs><g stroke="#ffe5aa" stroke-width=".9" fill="url(#cres)"><path d="M36 6A26 26 0 1 0 57 40C26 50 12 21 36 6Z"/><path d="m43 12 3 9 9 4-9 2-3 11-3-11-10-2 10-4Z"/><path d="m55 6 1.6 4.5 4.4 1.5-4.4 1.5L55 18l-1.6-4.5L49 12l4.4-1.5Z"/></g></svg></i><b>时光</b></button>
  </nav>
  <nav id="games" class="homeOnly" aria-label="小游戏">
   <button data-do="tea" class="invite rose"><img data-img="cup" alt=""><strong>午夜茶会</strong><small>MIDNIGHT TEA</small><i>›</i></button>
   <button data-do="prank" class="invite violet"><img data-img="bat" alt=""><strong>恶作剧挑战</strong><small>TRICK TRIALS</small><i>›</i></button>
+  <button data-do="revenge" class="invite ruby"><span class="bloodseal"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#6f1234" stroke="url(#cres)" stroke-width="2"><path d="M51 58C23 9 8 42 2 58Q14 54 16 68Q31 64 33 79L51 65ZM49 58C77 9 92 42 98 58Q86 54 84 68Q69 64 67 79L49 65Z"/></g><path d="M25 41 21 15 39 28 50 6 61 28 79 15 75 41Z" fill="url(#cres)" stroke="#ffe4a7" stroke-width="1.5"/></svg><img data-img="heart" alt=""></span><strong>复仇夜</strong><small>CRIMSON MOON</small><i>›</i></button>
  </nav>
  <button type="button" id="dialogue" data-do="chat" aria-label="和莉莉丝聊天">
    <svg class="vine"><use href="#i-vine"/></svg><svg class="vine flip"><use href="#i-vine"/></svg>
@@ -54,7 +56,7 @@
    </section>
  </div>
  <div id="toast" role="status" hidden></div>
- <div id="boot"><div>✦</div><strong>莉莉丝的恶作剧日记</strong><small>正在点亮房间的烛火…</small></div>
+ <div id="curtain"></div><div id="boot"><div>✦</div><strong>莉莉丝的恶作剧日记</strong><small>正在点亮房间的烛火…</small></div>
 </div>
 <input type="file" id="readSave" accept=".json,application/json" hidden>
 <!--LICENSE-->

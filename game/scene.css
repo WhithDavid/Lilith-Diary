@@ -6,7 +6,8 @@ button:disabled{cursor:default}
 button:focus-visible,canvas:focus-visible{outline:3px solid #ffe696;outline-offset:4px}
 button img{pointer-events:none;-webkit-user-drag:none;object-fit:contain}button svg{pointer-events:none}
 #room,#atmos,#dust,#activity,#float,#veil,#boot{position:absolute;inset:0}
-#room{background:#3c2035 url(room.webp) center 54%/cover;transform:scale(1.006);filter:var(--tone,none);transition:filter .7s}
+:root{--bedroom:url(room.webp)}
+#room{background:#3c2035 var(--bedroom) center 54%/cover;transform:scale(1.006);filter:var(--tone,none);transition:filter .7s}
 #atmos{pointer-events:none;background:linear-gradient(#160b20ab,transparent 21%,transparent 70%,#210c24a1),radial-gradient(ellipse at 50% 46%,#ffc8c91c 5%,transparent 44%,#1f0a2238 88%);transition:background .4s}
 #dust,#float{overflow:hidden;pointer-events:none}
 #dust i{position:absolute;top:103%;background:#ffdf98;width:3px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 7px 2px #ffc27198;animation:rise 12s linear infinite;opacity:0}
