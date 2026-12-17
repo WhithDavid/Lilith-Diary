@@ -138,6 +138,7 @@
       if(disposed||panel.dataset.step!=='ready')return;
       panel.dataset.step='play';elapsed=0;
       ctx.sound('tap');
+      if(boss)ctx.cue?.(['magic','deal','battle'][pos]);
       [bell,shuffle,mislead,echo,ending,cake,mirror,mirror,opposite,bats,dodge,mirror,opposite,dodge,chase,rhythm,hide,finalTrick][idx]();
       last=performance.now();tick();
     }
@@ -146,6 +147,7 @@
       stop();panel.dataset.step=ok?'win':'loss';results.push(ok);if(ok)streak++;else{streak=0;wrong++}best=Math.max(streak,best);header();
       tell((ok?positive:negative)[idx]||(ok?'这都能被你发现？':'再来呀，我等着呢。'),ok?[4,5,8,10,2,13,11,9,5,4,14,10,9,6,13,11,10,14][idx]:7,ok?'recoil':'giggle');
       ctx.sound(ok?'win':'miss');
+      if(!ok)ctx.cue?.(pos%2?'wink':'laugh');
       board.innerHTML=`<div class="prank-outcome">${icon(ok?'star':'bat')}<strong>${ok?'识破了！':'中计了…'}</strong></div>`;
       rule.textContent=reason;
       const over=endless?wrong>=2:pos===deck.length-1;
@@ -410,7 +412,7 @@
       const cv=board.firstChild,g=cv.getContext('2d'),bat=new Image(),heart=new Image()
       bat.src=window.items.bat;heart.src=window.items.heart
       const lanes=boss?9:7,duration=boss?15000:10000
-      let lane=Math.floor(lanes/2),damage=0,next=0,safe=0,lastHole=lane,shots=[]
+      let shield=!!ctx.shield,lane=Math.floor(lanes/2),damage=0,next=0,safe=0,lastHole=lane,shots=[]
       note('拖动爱心　·　← → 移动')
       const move=e=>{const r=cv.getBoundingClientRect();lane=Math.max(0,Math.min(lanes-1,Math.floor((e.clientX-r.left)*lanes/r.width)))}
       cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);move(e)}
@@ -436,14 +438,16 @@
           for(const x of wave.targets){
             g.drawImage(bat,(x+.5)*col-size/2,py-size/2,size,size)
             if(t>safe&&x===lane&&Math.abs(py-y)<size*.58){
-              safe=t+1250;ctx.sound('miss');damage++;tell('抓住你了！',7,'giggle')
+              safe=t+1250
+              if(shield){shield=false;ctx.sound('magic');tell('暗号收到。这一次我替你挡！',2,'jump');continue}
+              ctx.sound('miss');damage++;tell('抓住你了！',7,'giggle')
               if(damage===3)return settle(false,'爱心被击中三次，找两排之间的空隙再移动。')
             }
           }
         }
         shots=shots.filter(w=>t-w.start<w.d)
         g.globalAlpha=t<safe?.48:1;g.drawImage(heart,(lane+.5)*col-size/2,y-size/2,size,size);g.globalAlpha=1
-        rule.textContent='♥'.repeat(3-damage)+'　'+Math.max(0,Math.ceil((duration-t)/1000))+' 秒'
+        rule.textContent=(shield?'默契护盾　':'')+'♥'.repeat(3-damage)+'　'+Math.max(0,Math.ceil((duration-t)/1000))+' 秒'
         if(timer(0,duration))settle(true,damage?'你穿过了最后一阵蝠群！':'完美闪避，连裙角都没碰到。')
       }
     }

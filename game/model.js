@@ -9,7 +9,11 @@
     [[1, .115, .218], [.40, .027, .078]],
     [[.379, .699, 1], [.046, .134, .30]],
     [[.698, .391, 1], [.205, .066, .389]],
-    [[1, .736, .376], [.37, .201, .079]], [[.92,.025,.095],[.165,.006,.024]]
+    [[1, .736, .376], [.37, .201, .079]], [[.92,.025,.095],[.165,.006,.024]],
+    [[.98,.925,.90],[.055,.038,.06]],[[.95,.036,.109],[.115,.019,.045]],
+    [[.62,.375,.87],[.086,.037,.16]],[[1,.55,.66],[.78,.42,.49]],
+    [[.89,.49,.69],[.216,.095,.21]],[[.84,.024,.071],[.17,.012,.034]],
+    [[.93,.94,1],[.57,.62,.88]]
   ];
 
   // The source model's stitched grids have independent vertex ranges. Keep
@@ -101,7 +105,7 @@
       `
     },
     Costume: {
-      declarations: 'uniform vec4 wardrobe; uniform vec4 plaits;',
+      declarations: 'uniform vec4 wardrobe; uniform vec4 plaits; uniform float couture; uniform float porcelain;',
       pose: `
         float sideX = position.x-.076;
         float upper = smoothstep(1.09,2.82,position.y);
@@ -112,6 +116,13 @@
         transformed.x += hem*plaits.x*.26;
         transformed.z += hem*plaits.x*sideX*.13;
         transformed.z += upper*wardrobe.z + (sleeve*.5+hem*.31)*wardrobe.w;
+        // Tuck the original pleats under each fitted overskirt.
+        float cuff=smoothstep(.70,.97,abs(sideX))*smoothstep(2.02,2.24,position.y);
+        float fingers=porcelain*smoothstep(.56,.85,abs(sideX));
+        float under=couture*(1.-max(fingers,cuff))*smoothstep(.96,1.21,position.y)*(1.-smoothstep(1.94,2.32,position.y))*smoothstep(.28,.67,length(vec2(sideX,position.z)));
+        transformed.z*=1.-under*.26;
+        transformed.z+=couture*fingers*.079;
+        transformed.x-=under*sideX*.22;
       `
     },
     'Silken hair': {
@@ -270,6 +281,7 @@
         a.type==='SCALAR'?1:a.type==='VEC4'?4:3);
     }
     const uniforms={
+      couture:{value:0},
       wardrobe:{value:new T.Vector4(0,0,0,0)},
       plaits:{value:new T.Vector4(0,0,0,0)},
       gaze:{value:new T.Vector3()}
@@ -284,6 +296,7 @@
         mat.customProgramCacheKey=()=>name;
         mat.onBeforeCompile=shader=>{
           Object.assign(shader.uniforms,uniforms);
+          if(name==="Costume")shader.uniforms.porcelain={value:i===0?1:0};
           shader.vertexShader=patch.declarations+'\n'+shader.vertexShader.replace(
             '#include <project_vertex>',patch.pose+'\n#include <project_vertex>');
         };
@@ -363,6 +376,18 @@
     const fps = limit ? 24 : 40;
     let size=0, worn=0;
     const accessories=[];
+    const fits=window.makeAtelier(T,body,neck,ornament)
+    const headgear=new Set([6,7,8,9,10,11,12])
+    let takingPicture=false
+    function frameHat(){
+      const builtIn=headgear.has(costume)&&!takingPicture
+      fits.hideCrown(takingPicture)
+      if(worn)accessories[worn].visible=!builtIn
+      const extra=builtIn?fits.height():((worn===1||worn===2)?.16:0)
+      camera.top=2.845+extra
+      camera.left=-(camera.right=2.845+extra*.5)
+      camera.updateProjectionMatrix()
+    }
     function render(ms){
       if(paused||finished)return;
       frame=requestAnimationFrame(render);
@@ -426,6 +451,7 @@
         riseV+=h*(83*(.056*land+.032*flick-.066*jump-rise)-8.3*riseV);rise+=h*riseV;
       }
       uniforms.plaits.value.set(clamp(lag,-.22,.26)*scale,fan*scale,scale*(.023*sin(1.84*now)-.038*flick),rise*scale);
+      fits.animate(now,sideMotion,height,forward,lag*scale,rise*scale,scale,uniforms.wardrobe.value.w);
       if(now>blinkAt+.245)blinkAt=now+2.65+Math.random()*3;
       const blink=[2,6,11,14].includes(expression) ? 0 : ease(1-Math.abs(now-blinkAt-.105)/.105);
       uniforms.gaze.value.set(eyeX*(expression===3?.45:1),eyeY,blink);
@@ -460,7 +486,7 @@
         fire.color.set(redNight?0xff3454:0xffab68)
       },
       photos(){
-        const original=worn,out=[],before=body.rotation.y,turn=neck.rotation.clone()
+        takingPicture=true;frameHat();const original=worn,out=[],before=body.rotation.y,turn=neck.rotation.clone()
         body.rotation.y=0;neck.rotation.set(.004,.042,.06)
         const portrait=camera.clone()
         portrait.left=-1.64;portrait.right=1.64;portrait.top=3.03;portrait.bottom=-.25;portrait.updateProjectionMatrix()
@@ -471,13 +497,13 @@
           g.clearRect(0,0,340,340);g.drawImage(canvas,0,0,340,340)
           out.push(scratch.toDataURL('image/webp',.94))
         }
-        this.accessory(original);body.rotation.y=before;neck.rotation.copy(turn);renderer.render(scene,camera)
+        this.accessory(original);takingPicture=false;frameHat();body.rotation.y=before;neck.rotation.copy(turn);renderer.render(scene,camera)
         return out
       },
       style(index=0){
         const selected=dye[index]?+index:0;
         if(selected!==costume){
-          costume=selected;jewels.visible=costume===5;
+          costume=selected;uniforms.couture.value=costume>=6?1:0;jewels.visible=costume===5;fits.wear(costume);frameHat();
           for(const paint of outfits)paint(costume);
         }
       },
@@ -493,11 +519,7 @@
           accessories[next].visible=true;
         }
         worn=next;
-        // Additional headroom without moving the feet off the carpet.
-        const extra=(next===1||next===2)?.16:0;
-        camera.top=2.845+extra;
-        camera.left=-(camera.right=2.845+extra*.5);
-        camera.updateProjectionMatrix();
+        frameHat();
       },
       orbit(rad=0){orbit=Number.isFinite(rad)?rad:0},
       pause,

@@ -1,4 +1,6 @@
 const {chromium}=require("playwright"),assert=require('node:assert/strict')
+process.chdir(__dirname)
+require('fs').mkdirSync('checks',{recursive:true})
 const url=require('url').pathToFileURL(require('path').resolve('../Lilith-Diary.html')).href
 ;(async()=>{
 const b=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
@@ -21,7 +23,7 @@ if(run==='visual'){
  await size(390,844);await snap('v2-mobtea');await exit();await snap('v2-mobhome',1050)
  await d('revenge');await d('blood');await snap('v2-intro',1850);await go();await snap('v2-mirror',320)
  await exit();await size(1440,860);await d('revenge');await d('blood');await snap('v2-night',1850);await go();await snap('v2-court',430)
- await exit();await d('wardrobe');await d('try',5);await snap('v2-dress',940)
+ await exit();await d('wardrobe');await d('tab',0);await d('try',5);await snap('v2-dress',940)
  await d('close');await d('sky');await d('setsky',1);await snap('v2-sun',850)
  await d('prank');await d('five');await snap('v2-prank',850);await go();await wait(320);await exit()
  await size(320,568);await snap('v2-tiny');await d('tea');await d('playtea',3);await click('.tea-observe');await click('.tea-ask');await snap('v2-tinytea',1100)
@@ -96,7 +98,7 @@ if(run==='play'){
  await p.waitForSelector('.prank-next',{timeout:20000})
  console.log('Moon',await p.locator('.prank-rule').textContent())
  await next();await snap('v2-clear',480);assert.equal((await state()).revenge,1)
- await d('close');await d('sky');await d('setsky',7);await d('wardrobe');await d('try',5);await d('buy')
+ await d('close');await d('sky');await d('setsky',7);await d('wardrobe');await d('tab',0);await d('try',5);await d('buy')
  await d('tab',1);await d('try',2);await d('buy');await d('close')
  await ready();await snap('v2-blood',1050)
  assert.deepEqual((await state()).wear,[5,2,1])

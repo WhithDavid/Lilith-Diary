@@ -1,6 +1,14 @@
-# 莉莉丝的恶作剧日记 2.0 · 复仇夜
+# 莉莉丝的恶作剧日记 3.0 · 第十三针
 
-用启用 WebGL 的新版 Chrome 或 Edge 打开 [Lilith-Diary.html](https://github.com/WhithDavid/Lilith-Diary/releases/tag/v2.0.0)。单个文件已包含模型、场景和音乐，可以离线玩。若之前已打开旧版，请刷新一次。
+用启用 WebGL 的新版 Chrome 或 Edge 打开从[发布页](https://github.com/WhithDavid/Lilith-Diary/releases/latest) 下载的 HTML 文件。单个文件已包含模型、场景和音乐，可以离线玩。若之前已打开旧版，请刷新一次。
+
+## 第十三针
+
+- 点房间的「第十三针」，选一次就能穿上哥特女仆装。接下来依次需要结算任意一场游戏、默契达到 12、结算一次复仇夜。剧情推进不要求全胜。
+- 选择会即时保存。四章结束后可以重新选择，三种结局都能在日记里回看。每个新结局首次奖励 20 金币，首个结局解锁白色天使。
+- 点爱心查看好感、心情、恶作剧和默契。恶作剧达到 35 解锁小恶魔，升到 70 收到战书。默契达到 20 后，血月之舞每场多一次护盾。
+- 衣橱新增七套立体服装，锁定时也能试穿。赢茶会解锁暗夜魔女，复仇夜全胜获得血月女王，草莓睡衣和猫咪少女用金币购买。套装使用自带头饰，切回经典装可恢复之前的头饰。
+- 右上角喇叭控制总声音。问号菜单可试听角色的合成短语音，语音、音乐和音效可以分别关闭。
 
 ## 复仇夜
 
@@ -32,11 +40,11 @@
 - 点金币参与每日事件，点爱心看成长。好感达到 60 解锁夜之王冠，达到 100 可读《明天见》。
 - 点「时光」可选择跟随设备时间，也可手动选清晨、午后、黄昏、午夜、雨夜、初雪和解锁后的绯月。默认是午夜。右上角喇叭开启声音。
 
-新版沿用原文件路径和浏览器的本地存档。导入旧版 JSON 后，新项目会采用默认值。移动文件、换浏览器或清除数据前，请先从右上角问号菜单导出存档。导入前会提示确认覆盖。[旧版备份](https://github.com/WhithDavid/Lilith-Diary/releases/tag/v1.0.0) 可单独运行，文件路径不同，浏览器可能将其存档单独保存。请勿用旧版覆盖新版进度。
+新版沿用原文件路径和浏览器的本地存档。导入旧版 JSON 后，新项目会采用默认值。移动文件、换浏览器或清除数据前，请先从右上角问号菜单导出存档。导入前会提示确认覆盖。[2.0 备份](https://github.com/WhithDavid/Lilith-Diary/releases/tag/v2.0.0) 和 [1.0 备份](https://github.com/WhithDavid/Lilith-Diary/releases/tag/v1.0.0) 可单独运行，文件路径不同，浏览器可能将其存档单独保存。请勿用旧版覆盖新版进度。
 
 ## 工程与验证
 
-源模型为上一级的 `Lilith-Camellia-II.glb`。`model.js` 驱动表情、姿态、灯光和装饰。`main.js` 负责房间和存档。`tea.js`、`prank.js` 分别负责茶会及其余关卡。`moon.css` 包含新版游戏界面、天气和镜头样式。[美术提示词](art-prompts.txt) 记录内置 ImageGen 生成的房间、图标和绯月场景。
+详见[开发手册与变更履历](../莉莉丝游戏开发手册.md)。`chapters.js` 保存套装和剧情内容，`atelier.js` 生成服装配件，`lines.json` 对应 `voices/` 中的 50 条音频。源模型为上一级的 `Lilith-Camellia-II.glb`。`model.js` 驱动表情、姿态、灯光和装饰。`main.js` 负责房间和存档。`tea.js`、`prank.js` 分别负责茶会及其余关卡。`moon.css` 包含新版游戏界面、天气和镜头样式。[美术提示词](art-prompts.txt) 记录内置 ImageGen 生成的房间、图标和绯月场景。
 
 在本目录执行 `node build.cjs` 重新打包，需要 Node.js、sharp、原始模型及上一级 src 中的 Three.js 与许可文件。运行成品无需安装依赖。
 
@@ -46,4 +54,8 @@
 - `node v2test.cjs rounds` 以固定关卡和模拟时钟检查 15 种恶作剧、失败与无尽结算。
 - `node v2test.cjs save` 检查退出、重玩、导出、导入与刷新。
 
-浏览器检查需要本机 Chrome 与 Playwright。`original` 目录保留第一版源代码快照。
+- `node v3test.cjs growth` 验证成长、剧情解锁及护盾。
+- `node v3test.cjs story` 验证语音解码、分支结局、奖励和存档保护。
+- `node v3test.cjs visual` 输出新界面和七套服装的截图。
+
+浏览器检查需要本机 Chrome 与 Playwright。历史版本通过 Git 标签和 GitHub Releases 获取。
